@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdsGram Demo</title>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background: #f9f9f9; }
+    h1 { color: #333; }
+    button { 
+      padding: 12px 20px; 
+      margin: 10px; 
+      font-size: 16px; 
+      cursor: pointer; 
+      border: none; 
+      border-radius: 8px; 
+      background: #007bff; 
+      color: white; 
+    }
+    button:hover { background: #0056b3; }
+    #balance { font-size: 22px; margin-top: 20px; font-weight: bold; color: #222; }
+    .copy-btn { background: #28a745; }
+    .copy-btn:hover { background: #1e7e34; }
+  </style>
+</head>
+<body>
+  <h1>🎮 AdsGram Reward System</h1>
+  <button onclick="showRewardAd()">🎁 Show Reward Ad</button>
+  <button onclick="showInterstitialAd()">📺 Show Interstitial Ad</button>
+  <div id="balance">Your Coins: 0</div>
+  <button class="copy-btn" onclick="copyBalance()">📋 Tap to Copy Balance</button>
+
+  <script>
+    let coins = parseInt(localStorage.getItem("coins")) || 0;
+    document.getElementById("balance").innerText = "Your Coins: " + coins;
+
+    function saveCoins() {
+      localStorage.setItem("coins", coins);
+    }
+
+    function copyBalance() {
+      const textToCopy = "Your Coins: " + coins;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        alert("✅ Balance copied: " + textToCopy);
+      }).catch(err => {
+        console.error("❌ Copy failed:", err);
+      });
+    }
+
+    async function showRewardAd() {
+      try {
+        const AdController = await window.Adsgram.init({
+          blockId: "13906",
+          debug: true
+        });
+
+        const result = await AdController.show();
+        console.log("Reward Ad result:", result);
+
+        if (result.done) {
+          coins += 100;
+          document.getElementById("balance").innerText = "Your Coins: " + coins;
+          saveCoins();
+          alert("🎉 You earned 100 coins!");
+        } else {
+          alert("⚠️ Reward Ad not finished.");
+        }
+      } catch (error) {
+        console.error("❌ Reward Ad Error:", error);
+        alert("Ad could not be loaded. Try again later.");
+      }
+    }
+
+    async function showInterstitialAd() {
+      try {
+        const AdController = await window.Adsgram.init({
+          blockId: "int-13907",
+          debug: true
+        });
+
+        const result = await AdController.show();
+        console.log("Interstitial Ad result:", result);
+        alert("Interstitial Ad shown!");
+      } catch (error) {
+        console.error("❌ Interstitial Ad Error:", error);
+        alert("Interstitial Ad could not be loaded.");
+      }
+    }
+  </script>
+</body>
+</html>
